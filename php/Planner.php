@@ -47,6 +47,8 @@ final class Planner
             ],
             'limits' => array_merge(...array_map(fn (string $what, array $one): array => $size($what, $one[1]), array_keys(self::LIMITS), self::LIMITS)),
             'owner' => ['user_id' => ['required', 'integer', 'exists:users,id']],
+            // One line, as it is typed into a console.
+            'command' => ['command' => ['required', 'string', 'max:1000', 'not_regex:/[\x00-\x1F\x7F]/']],
             default => [],
         })->validate();
         if ($kind === 'limits') {
@@ -124,6 +126,7 @@ final class Planner
         foreach ($rooms as $id => $room) {
             $this->nodes[$id] = ['id' => $id, 'name' => $room->node->name, 'servers' => 0, 'memory' => [$room->memory, $room->memory], 'disk' => [$room->disk, $room->disk], 'most' => [(int) $room->mostMemory, (int) $room->mostDisk]];
         }
+        $shops = $kind === 'delete' ? Ends::shops(array_keys($rows)) : [];
         $back = $undo ? $undo->steps()->where('status', 'done')->whereNotNull('after')->get()->keyBy('server_id')->all() : null;
 
         $steps = [];
@@ -135,11 +138,16 @@ final class Planner
             if (isset($busy[$row->id])) {
                 $reason = 'in_run';
                 $facts = $busy[$row->id];
+            } elseif (isset($shops[$row->id])) {
+                // Sold by Shop: it goes the way Shop's servers go.
+                $reason = 'shop';
             } else {
                 $reason = Check::state($kind, $row->status, (bool) $row->moving, (bool) $row->maintenance_mode, (bool) $row->skip_scripts, $state[0] ?? null);
             }
             $goal = match ($kind) {
                 'limits' => $this->limits($row, $input, $back === null ? null : $back[$row->id] ?? false, $state),
+                // Whoever owns it now: if that changes before it is deleted, it is not the server that was meant.
+                'delete' => ['before' => ['id' => $row->owner_id, 'name' => $row->owner]],
                 'owner' => $this->owner($row, $input, $back === null ? null : $back[$row->id] ?? false),
                 'move' => $this->move->plan($row, $state, $reason === null),
                 default => [],

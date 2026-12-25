@@ -6,7 +6,7 @@ import { count, megabytes } from './amounts';
 import Actions from './Actions';
 import { Filters } from './Filters';
 import { LabelsDialog } from './Labels';
-import { Doing, Frame, history, Pages, Pending, Tag, useSettled, work } from './parts';
+import { Doing, ends, Frame, history, Pages, Pending, Tag, useSettled, work } from './parts';
 import { Views } from './Views';
 import { useWords } from './words';
 
@@ -51,6 +51,9 @@ export default function Main() {
         <Frame title={t('title')}>
             <div className='fleetx-head'>
                 <PageHeading title={t('title')} description={t('about')} />
+                <PanelLink destination={ends} className='fleetx-link'>
+                    {t('ends.title')}
+                </PanelLink>
                 <PanelLink destination={history} className='fleetx-link'>
                     {t('history')}
                 </PanelLink>

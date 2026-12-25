@@ -12,7 +12,10 @@ final class Kind
 {
     public const array POWER = ['start', 'stop', 'restart', 'kill'];
 
-    public const array ALL = [...self::POWER, 'move', 'limits', 'suspend', 'unsuspend', 'reinstall', 'owner'];
+    public const array ALL = [...self::POWER, 'command', 'move', 'limits', 'suspend', 'unsuspend', 'reinstall', 'owner', 'delete'];
+
+    /** These destroy, so the number of servers is typed before they begin. */
+    public const array SURE = ['reinstall', 'delete'];
 
     /** These can be taken back. */
     public const array BACK = ['limits', 'owner'];
@@ -26,6 +29,7 @@ final class Kind
         return array_map(fn (Permissions $one): string => $one->value, [
             Permissions::AdminServersRead, Permissions::AdminServersUpdate,
             ...match ($kind) {
+                'delete' => [Permissions::AdminServersDelete],
                 'move' => [Permissions::AdminNodesRead, Permissions::AdminAllocationsRead],
                 'owner' => [Permissions::AdminUsersRead],
                 default => [],

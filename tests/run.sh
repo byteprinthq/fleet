@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# run.sh <panel> [part ...]: every test of Fleet on a test panel with the extension installed. Parts: work move break tell many (tell needs News).
+# run.sh <panel> [part ...]: every test of Fleet on a test panel with the extension installed. Parts: work ends move break tell many (tell needs News).
 # It makes two pretended nodes, servers and people of its own and takes away only those. Never point it at a panel people use.
 set -u; cd "$(dirname "$0")"; export MSYS_NO_PATHCONV=1
 panel=${1:?which panel, e.g. byteprint-all}; shift; box=${panel%-panel-1}-panel-1
-parts=${*:-work move break tell many}
+parts=${*:-work ends move break tell many}
 dir=/tmp/fleet-run$$-$RANDOM
 bad=0
 docker exec "$box" php -v >/dev/null 2>&1 || { echo "setup: the panel $box does not answer"; exit 1; }

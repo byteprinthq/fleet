@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 export const base = '/api/admin/extensions/fleet';
 
 export const power = ['start', 'stop', 'restart', 'kill'] as const;
-export type Kind = (typeof power)[number] | 'move' | 'limits' | 'suspend' | 'unsuspend' | 'reinstall' | 'owner';
+export type Kind = (typeof power)[number] | 'command' | 'move' | 'limits' | 'suspend' | 'unsuspend' | 'reinstall' | 'owner' | 'delete';
 export const states = ['running', 'starting', 'stopping', 'offline', 'unknown', 'suspended', 'installing', 'failed', 'restoring', 'moving'] as const;
 export type State = (typeof states)[number];
 export const sorts = ['name', 'node', 'game', 'owner', 'created', 'memory', 'cpu', 'disk', 'memory_use', 'cpu_use', 'disk_use'] as const;
@@ -136,7 +136,7 @@ export interface Step {
 export type Size = { way: 'to' | 'by'; value: number };
 
 export interface Run extends Line {
-    input: { to?: number[]; names?: string[]; same_ports?: boolean; start_again?: boolean; ignore_tags?: boolean; user_id?: number; name?: string } & Partial<Record<'memory' | 'cpu' | 'disk' | 'backups', Size>>;
+    input: { to?: number[]; names?: string[]; same_ports?: boolean; start_again?: boolean; ignore_tags?: boolean; user_id?: number; name?: string; command?: string } & Partial<Record<'memory' | 'cpu' | 'disk' | 'backups', Size>>;
     sums: { count: number; can: number; reasons: Record<string, number>; notes: Record<string, number>; sizes: Record<string, [number, number]>; nodes: NodeSum[] };
     per_node: number;
     pause_on_fail: boolean;

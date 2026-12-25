@@ -13,7 +13,7 @@ PANEL = sys.argv[5]
 lock = threading.RLock()
 servers = {}  # uuid: {port, state, since, memory, disk, stubborn, fail_move, fail_install, crash}
 rules = {'down': [], 'move': 1.0, 'stop': 0.3, 'start': 0.3, 'install': 1.0, 'silent': False}
-seen = {'most_moves': 0, 'moves': 0, 'order': [], 'power': []}
+seen = {'most_moves': 0, 'moves': 0, 'order': [], 'power': [], 'commands': []}
 
 
 def tell(port, path, body=None):
@@ -73,7 +73,7 @@ class Node(BaseHTTPRequestHandler):
                     servers.pop(uuid, None)
                 rules.update(body.get('set', {}))
                 if body.get('fresh'):
-                    seen.update(most_moves=0, order=[], power=[])
+                    seen.update(most_moves=0, order=[], power=[], commands=[])
                 return self.answer(200, {'servers': servers, 'seen': seen})
         if port in rules['down']:
             self.close_connection = True
@@ -93,6 +93,9 @@ class Node(BaseHTTPRequestHandler):
             what = parts[3] if len(parts) > 3 else ''
             if self.command == 'GET':
                 return self.answer(200, self.show(uuid, one))
+            if what == 'commands':
+                seen['commands'].append([uuid, body['commands']])
+                return self.answer(204)
             if what == 'power':
                 action = body['action']
                 seen['power'].append([uuid, action])

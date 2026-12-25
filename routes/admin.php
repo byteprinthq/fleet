@@ -1,5 +1,6 @@
 <?php
 
+use Fleet\EndController;
 use Fleet\LabelController;
 use Fleet\ListController;
 use Fleet\RunController;
@@ -26,3 +27,8 @@ Route::post('/runs/{run}/begin', [RunController::class, 'begin'])->whereNumber('
 Route::post('/runs/{run}/{what}', [RunController::class, 'steer'])->whereNumber('run')->whereIn('what', ['pause', 'go', 'stop']);
 Route::post('/runs/{run}/again', [RunController::class, 'again'])->whereNumber('run');
 Route::post('/runs/{run}/undo', [RunController::class, 'undo'])->whereNumber('run');
+
+// End dates of servers.
+Route::get('/ends', [EndController::class, 'index']);
+Route::post('/ends', [EndController::class, 'set']);
+Route::post('/ends/remove', [EndController::class, 'remove']);

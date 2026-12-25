@@ -9,6 +9,9 @@ return [
             'go' => 'Hat die Arbeit Nummer :run in Fleet fortgesetzt',
             'stop' => 'Hat die Arbeit Nummer :run in Fleet abgebrochen',
             'labels' => 'Hat Etiketten an Servern geändert (:count)',
+            'ends' => 'Enddatum für Server mit Fleet gesetzt (:count)',
+            'ends_removed' => 'Enddaten mit Fleet entfernt (:count)',
+            'ended_delete' => 'Fleet hat einen abgelaufenen Server gelöscht (:name)',
         ],
     ],
 ];

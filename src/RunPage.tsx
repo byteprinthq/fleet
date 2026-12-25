@@ -95,7 +95,8 @@ function Asked({ run }: { run: Run }) {
         ...(input.ignore_tags ? [t('asked.ignore_tags')] : []),
         ...(run.kind === 'owner' && input.name ? [t('asked.owner', { name: input.name })] : []),
         ...sizes,
-        ...(['start', 'stop', 'restart', 'kill', 'suspend', 'unsuspend', 'reinstall'].includes(run.kind) ? [t(`means.${run.kind}`)] : []),
+        ...(run.kind === 'command' && input.command ? [t('asked.command', { command: input.command })] : []),
+        ...(['start', 'stop', 'restart', 'kill', 'command', 'suspend', 'unsuspend', 'reinstall', 'delete'].includes(run.kind) ? [t(`means.${run.kind}`)] : []),
     ];
     return (
         <ul className='fleetx-asked'>
@@ -112,7 +113,7 @@ function Plan({ run }: { run: Run }) {
     const { t, locale, dir } = useWords();
     const go = usePanelNavigate();
     const [perNode, setPerNode] = useState(run.per_node);
-    const [pause, setPause] = useState(run.kind === 'move' || run.kind === 'reinstall');
+    const [pause, setPause] = useState(['move', 'reinstall', 'delete'].includes(run.kind));
     const [wait, setWait] = useState(0);
     const [tell, setTell] = useState(false);
     const [asking, setAsking] = useState(false);
@@ -136,7 +137,7 @@ function Plan({ run }: { run: Run }) {
     };
     const begin = () =>
         act('begin', async () => {
-            await http.post(`${base}/runs/${run.id}/begin`, { per_node: perNode, pause_on_fail: pause, wait, tell, sure: run.kind === 'reinstall' ? Number(typed) : undefined });
+            await http.post(`${base}/runs/${run.id}/begin`, { per_node: perNode, pause_on_fail: pause, wait, tell, sure: ['reinstall', 'delete'].includes(run.kind) ? Number(typed) : undefined });
             setAsking(false);
         });
     const again = () =>
@@ -220,8 +221,8 @@ function Plan({ run }: { run: Run }) {
                             </Button>
                         )}
                         {can > 0 &&
-                            (['reinstall', 'kill'].includes(run.kind) ? (
-                                <Button.Danger disabled={busy !== null || !run.may} isLoading={busy === 'begin'} onClick={() => (run.kind === 'reinstall' ? setAsking(true) : void begin())}>
+                            (['reinstall', 'delete', 'kill'].includes(run.kind) ? (
+                                <Button.Danger disabled={busy !== null || !run.may} isLoading={busy === 'begin'} onClick={() => (['reinstall', 'delete'].includes(run.kind) ? setAsking(true) : void begin())}>
                                     {t(`go.${run.kind}`, { count: count(can, locale) })}
                                 </Button.Danger>
                             ) : (
@@ -232,7 +233,7 @@ function Plan({ run }: { run: Run }) {
                     </div>
                 </section>
             )}
-            <Dialog open={asking} onClose={() => setAsking(false)} preventExternalClose={busy !== null} title={<Title>{t('sure.title', { count: count(can, locale) })}</Title>}>
+            <Dialog open={asking} onClose={() => setAsking(false)} preventExternalClose={busy !== null} title={<Title>{t(run.kind === 'delete' ? 'sure.delete_title' : 'sure.title', { count: count(can, locale) })}</Title>}>
                 <form
                     dir={dir}
                     className='fleetx-form'
@@ -241,7 +242,7 @@ function Plan({ run }: { run: Run }) {
                         if (Number(typed) === can) void begin();
                     }}
                 >
-                    <p>{t('sure.about')}</p>
+                    <p>{t(run.kind === 'delete' ? 'sure.delete_about' : 'sure.about')}</p>
                     <Field id='fleetx-sure' label={t('sure.type', { count: can })} wrong={wrong}>
                         <Input id='fleetx-sure' dir='ltr' inputMode='numeric' autoComplete='off' maxLength={6} value={typed} onChange={(event) => setTyped(event.target.value)} />
                     </Field>
@@ -250,7 +251,7 @@ function Plan({ run }: { run: Run }) {
                             {t('cancel')}
                         </Button.Text>
                         <Button.Danger type='submit' disabled={typed.trim() === '' || Number(typed) !== can} isLoading={busy === 'begin'}>
-                            {t('sure.go')}
+                            {t(run.kind === 'delete' ? 'sure.delete_go' : 'sure.go')}
                         </Button.Danger>
                     </Dialog.Footer>
                 </form>

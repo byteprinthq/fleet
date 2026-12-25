@@ -12,6 +12,8 @@ return [
         'unsuspend' => 'La suspension de ce serveur est levée',
         'reinstall' => 'Ce serveur va être réinstallé',
         'owner' => 'Ce serveur change de propriétaire',
+        'command' => 'Une commande est envoyée à ce serveur',
+        'delete' => 'Ce serveur va être supprimé',
     ],
     'text' => [
         'start' => 'Les administrateurs de ce panel démarrent plusieurs serveurs.',
@@ -24,5 +26,7 @@ return [
         'unsuspend' => 'Vous pouvez de nouveau l’utiliser et le démarrer.',
         'reinstall' => 'Son installation est relancée. Des fichiers peuvent être remplacés.',
         'owner' => 'Les administrateurs de ce panel le transmettent.',
+        'command' => 'Les administrateurs de ce panel envoient une commande à plusieurs serveurs.',
+        'delete' => 'Les administrateurs de ce panel le suppriment avec ses fichiers. Contactez-les en cas de question.',
     ],
 ];

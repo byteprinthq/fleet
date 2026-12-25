@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- End dates: any server can get one, with letters to its owner before, days of grace and then suspension. A later date renews it. Deletion only where it is chosen for that one server and its name typed. Servers sold by Shop are left to Shop
+- People of a server with an end date see above the console how long is left
+- Nobody is suspended without the letter: when the panel stood still, or the server got a new owner, the letter goes out first and the days begin then. When the letter about a deletion cannot be sent, nothing is deleted
+- What a person suspends or lifts by hand stays theirs
+- One console command to many servers, with a plan first and a result for each
+- Many servers can be deleted, after the plan, by typing their number
+
 ## 1.0.1
 
 - Every page of the panel starts faster: the addresses of Fleet are only read when somebody asks for them

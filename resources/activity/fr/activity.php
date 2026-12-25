@@ -9,6 +9,9 @@ return [
             'go' => 'A repris le travail numéro :run dans Fleet',
             'stop' => 'A interrompu le travail numéro :run dans Fleet',
             'labels' => 'A modifié les étiquettes de serveurs (:count)',
+            'ends' => 'Date de fin fixée sur des serveurs avec Fleet (:count)',
+            'ends_removed' => 'Dates de fin retirées avec Fleet (:count)',
+            'ended_delete' => 'Fleet a supprimé un serveur arrivé à terme (:name)',
         ],
     ],
 ];

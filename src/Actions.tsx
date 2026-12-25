@@ -5,10 +5,11 @@ import { makePlan, power, why, type About, type Chosen, type Kind, type Size } f
 import { amount, count, sizes } from './amounts';
 import { Person } from './Filters';
 import { PutLabels } from './Labels';
+import { EndDate } from './EndDate';
 import { Field, Title, work } from './parts';
 import { useWords } from './words';
 
-type Form = 'move' | 'limits' | 'owner' | 'labels';
+type Form = 'command' | 'move' | 'limits' | 'owner' | 'labels' | 'end';
 
 /** The bar for what is chosen. Every button leads to a plan first; nothing happens from here. */
 export default function Actions({ about, chosen, many, children }: { about: About; chosen: Chosen; many: number; children: ReactNode }) {
@@ -34,7 +35,7 @@ export default function Actions({ about, chosen, many, children }: { about: Abou
         setForm(next);
     };
     const shared = { many: count(many, locale), busy: busy !== null, wrong, onClose: () => open(null) };
-    const more = (['kill', 'suspend', 'unsuspend', 'reinstall'] as const).filter(may);
+    const more = (['kill', 'suspend', 'unsuspend', 'reinstall', 'delete'] as const).filter(may);
 
     return (
         <>
@@ -49,6 +50,11 @@ export default function Actions({ about, chosen, many, children }: { about: Abou
                                 {t(`do.${kind}`)}
                             </Button>
                         ))}
+                    {may('command') && (
+                        <Button isSecondary disabled={busy !== null} onClick={() => open('command')}>
+                            {t('do.command')}
+                        </Button>
+                    )}
                     {may('move') && (
                         <Button isSecondary disabled={busy !== null} onClick={() => open('move')}>
                             {t('do.move')}
@@ -69,15 +75,18 @@ export default function Actions({ about, chosen, many, children }: { about: Abou
                         }
                     >
                         <DropdownMenu.Item onClick={() => open('labels')}>{t('do.labels')}</DropdownMenu.Item>
+                        {may('suspend') && <DropdownMenu.Item onClick={() => open('end')}>{t('do.end')}</DropdownMenu.Item>}
                         {may('owner') && <DropdownMenu.Item onClick={() => open('owner')}>{t('do.owner')}</DropdownMenu.Item>}
                         {more.map((kind) => (
-                            <DropdownMenu.Item key={kind} danger={kind === 'reinstall' || kind === 'kill'} onClick={() => void plan(kind)}>
+                            <DropdownMenu.Item key={kind} danger={kind === 'reinstall' || kind === 'kill' || kind === 'delete'} onClick={() => void plan(kind)}>
                                 {t(`do.${kind}`)}
                             </DropdownMenu.Item>
                         ))}
                     </DropdownMenu>
                 </div>
             </section>
+            {form === 'command' && <Command {...shared} onGo={(input) => void plan('command', input)} />}
+            {form === 'end' && <EndDate chosen={chosen} many={many} onClose={() => open(null)} />}
             {form === 'move' && <Move {...shared} about={about} onGo={(input) => void plan('move', input)} />}
             {form === 'limits' && <Limits {...shared} onGo={(input) => void plan('limits', input)} />}
             {form === 'owner' && <Owner {...shared} onGo={(input) => void plan('owner', input)} />}
@@ -123,6 +132,19 @@ function Frame({ title, ready, busy, wrong, onClose, onGo, children }: Omit<Form
                 </Dialog.Footer>
             </form>
         </Dialog>
+    );
+}
+
+/** One line for the console of every chosen server. */
+function Command({ many, onGo, ...rest }: FormProps) {
+    const { t } = useWords();
+    const [command, setCommand] = useState('');
+    return (
+        <Frame {...rest} title={t('command.title', { count: many })} ready={command.trim() !== ''} onGo={() => onGo({ command: command.trim() })}>
+            <Field id='fleetx-command' label={t('command.label')} help={t('command.help')}>
+                <Input id='fleetx-command' dir='ltr' autoFocus autoComplete='off' spellCheck={false} maxLength={1000} value={command} onChange={(event) => setCommand(event.target.value)} />
+            </Field>
+        </Frame>
     );
 }
 

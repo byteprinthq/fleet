@@ -10,7 +10,10 @@ Made by [Zrzur](https://zrzur.com), part of [Byteprint](https://github.com/bytep
 
 - A list of all servers with what they do and use right now. Filter by node, game, state, label, owner or words, sort by size and use, group with totals.
 - Your own labels in the colours of the theme, and saved views, for you or for all administrators.
-- Choose some servers, or all that match, and start, stop, restart, force stop, move, suspend, reinstall, or change limits and owner.
+- Choose some servers, or all that match, and start, stop, restart, force stop, send a command, move, suspend, reinstall, delete, or change limits and owner.
+- **End dates.** Give servers a day they end: the owner gets an email before (by default 7 days and 1 day), on the day, and when it is suspended after the days of grace. A later date renews it and lifts the suspension that the end had caused. Above the console its people see how long is left. Deleting after the suspension is only possible for one server at a time, after typing its name. Whoever set the date must still have the right when it comes; otherwise nothing happens and the list says so. Servers sold by Shop have Shop's own end dates and are left alone. Times are looked at every five minutes, by the panel's scheduler
+- **One command to many consoles**, with the plan first and a result for each server. Only running servers hear it; what the game answers stands in its console, not in Fleet
+- **Delete many servers** after the plan and after typing their number
 - A plan first: what changes, what cannot be done and why, and what the nodes have promised before and after.
 - Live progress with pause, stop and go on, a new plan for those that failed, and a history of who did what.
 - Limits and owners can be taken back.
@@ -44,6 +47,18 @@ Set memory, processor, disk and the number of backups to a value, or make them m
 Who did what, when, and what came of it.
 
 ![The history](art/history.webp)
+
+### End dates
+
+Give servers a day they end: letters before it, days of grace, then suspension, and renewing brings them back.
+
+![The page End dates with servers that run, are past their day or are suspended](art/ends.webp)
+
+![The line above the console that says until when a server runs](art/countdown.webp)
+
+One command to many servers, with what came of it on each:
+
+![A command sent to six servers, done on four and not possible on two](art/results.webp)
 
 ### In Arabic and on a phone
 

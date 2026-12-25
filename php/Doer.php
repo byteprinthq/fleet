@@ -6,8 +6,10 @@ namespace Fleet;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
+use Pterodactyl\Contracts\Servers\DeletesServers;
 use Pterodactyl\Contracts\Servers\ReadsServerState;
 use Pterodactyl\Contracts\Servers\ReinstallsServers;
 use Pterodactyl\Contracts\Servers\SendsServerPower;
@@ -63,7 +65,8 @@ final class Doer
 
             return;
         }
-        $state = $run->kind === 'owner' ? null : $this->state($server);
+        // Deleting does not need the node's word first: a server the node does not know can be deleted.
+        $state = in_array($run->kind, ['owner', 'delete'], true) ? null : $this->state($server);
         if ($state === false) {
             $step->end('failed', 'not_there');
 
@@ -80,6 +83,8 @@ final class Doer
             'move' => $this->beginMove($run, $step, $server, $state),
             'limits' => $this->limits($step, $server),
             'owner' => $this->owner($step, $server),
+            'command' => $this->command($run, $step, $server),
+            'delete' => $this->delete($step, $server),
             'suspend', 'unsuspend' => $this->say($step, $server, function () use ($run, $step, $server): void {
                 app(TogglesServerSuspension::class)->toggle($server, $run->kind);
                 $this->note("admin:server.$run->kind", $step, $server);
@@ -143,6 +148,11 @@ final class Doer
     {
         $server = Server::query()->with('node')->find($step->server_id);
         $again = fn () => $run->status === 'stopping' ? $step->end('left', 'stopped') : $step->forceFill(['status' => 'waiting', 'phase' => null, 'begun_at' => null])->save();
+        if (! $server && $run->kind === 'delete' && $step->phase !== null) {
+            $step->end('done');
+
+            return;
+        }
         if (! $server || $step->phase === null) {
             $server ? $again() : $step->end('failed', 'gone');
 
@@ -191,6 +201,11 @@ final class Doer
                 $again();
 
                 return;
+            case 'command':
+                // Said or not, nobody knows, and a command said twice may do twice.
+                $step->end('failed', 'unclear');
+
+                return;
             case 'reinstall':
                 // Never twice on a guess: a second time would run into the first.
                 $server->status === Server::STATUS_INSTALLING ? $this->sent($step) : $step->end('failed', 'unclear');
@@ -204,6 +219,38 @@ final class Doer
             default:
                 $again();
         }
+    }
+
+    /** One line to the console, with the right of whoever began the work, asked for this server. The answer of the game is not read. */
+    private function command(Run $run, Step $step, Server $server): void
+    {
+        if (! (Auth::user()?->can('control.console', $server) ?? false)) {
+            $step->end('failed', 'no_console_right');
+
+            return;
+        }
+        $this->say($step, $server, function () use ($run, $step, $server): void {
+            Daemon::server($server)->commands($run->input['command']);
+            Activity::event('server:console.command')->subject($server)->property('command', $run->input['command'])->log();
+            $step->end('done');
+        });
+    }
+
+    private function delete(Step $step, Server $server): void
+    {
+        // The plan can be from yesterday when the work begins later.
+        $reason = isset(Ends::shops([$server->id])[$server->id]) ? 'shop' : (($step->before['id'] ?? $server->owner_id) !== $server->owner_id ? 'changed' : null);
+        if ($reason !== null) {
+            $step->end('failed', $reason);
+
+            return;
+        }
+        $this->say($step, $server, function () use ($step, $server): void {
+            // Never by force: what the node could not remove is not forgotten by the panel.
+            app(DeletesServers::class)->delete($server);
+            $this->note('admin:server.delete', $step, $server);
+            $step->end('done');
+        });
     }
 
     private function limits(Step $step, Server $server): void
@@ -458,7 +505,7 @@ final class Doer
                 return;
             }
             // Nobody knows whether the node heard it. What does no harm twice is said again later, the rest is not.
-            if ($phase === 'moving' || in_array($step->run()->value('kind'), ['reinstall', 'restart'], true)) {
+            if ($phase === 'moving' || in_array($step->run()->value('kind'), ['reinstall', 'restart', 'command'], true)) {
                 $step->end('failed', $before instanceof ConnectionException ? 'no_answer' : 'node_said', ['code' => $before instanceof RequestException ? $before->response->status() : 0]);
 
                 return;

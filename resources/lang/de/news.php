@@ -12,6 +12,8 @@ return [
         'unsuspend' => 'Dieser Server wird entsperrt',
         'reinstall' => 'Dieser Server wird neu installiert',
         'owner' => 'Dieser Server bekommt einen anderen Besitzer',
+        'command' => 'Diesem Server wird ein Befehl gesendet',
+        'delete' => 'Dieser Server wird gelöscht',
     ],
     'text' => [
         'start' => 'Die Administratoren dieses Panels starten mehrere Server.',
@@ -24,5 +26,7 @@ return [
         'unsuspend' => 'Du kannst ihn wieder benutzen und selbst starten.',
         'reinstall' => 'Seine Installation läuft noch einmal. Dabei können Dateien ersetzt werden.',
         'owner' => 'Die Administratoren dieses Panels übergeben ihn.',
+        'command' => 'Die Administratoren dieses Panels senden einen Befehl an mehrere Server.',
+        'delete' => 'Die Administratoren dieses Panels löschen ihn samt Dateien. Frage sie, wenn du Fragen hast.',
     ],
 ];

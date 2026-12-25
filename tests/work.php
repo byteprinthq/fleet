@@ -70,7 +70,7 @@ foreach ([
     is("limits, $what", $code, $stand->plan($a, 'limits', $input, [$one])['code'] ?? 200);
 }
 is('no server', true, ($stand->plan($a, 'start', [], [999999999])['code'] ?? 200) >= 400);
-is('a kind nobody knows', 422, $stand->plan($a, 'delete', [], [$one])['code'] ?? 200);
+is('a kind nobody knows', 422, $stand->plan($a, 'dance', [], [$one])['code'] ?? 200);
 
 // The plan for limits says what is so.
 $plan = $stand->plan($a, 'limits', ['memory' => ['way' => 'by', 'value' => -512], 'disk' => ['way' => 'to', 'value' => 1000]], $all);
@@ -162,6 +162,34 @@ is('nothing was touched', null, $stand->row($one)->status);
 is('reinstall with the right one', true, $stand->begin($plan['id'], null, ['sure' => 2])[0] < 300);
 $stand->work($plan['id'], 60);
 is('one worked, one script failed', [$one => 'done', $two => 'failed script_failed'], $stand->ends($plan['id']));
+
+// One command to many: only those that run hear it, and each says how it went.
+$run = $stand->server("$mark hears", [], ['state' => 'running']);
+$off = $stand->server("$mark deaf", [], ['state' => 'offline']);
+is('a command of two lines', 422, $stand->plan($a, 'command', ['command' => "say hi\nstop"], [$run])['code'] ?? 200);
+is('no command', 422, $stand->plan($a, 'command', ['command' => ''], [$run])['code'] ?? 200);
+is('commands are not for others', 403, ask($guest, 'POST', '/runs', ['kind' => 'command', 'input' => ['command' => 'list'], 'ids' => [$run]])[0]);
+$plan = $stand->plan($a, 'command', ['command' => 'say hello; all'], [$run, $off, $four]);
+is('command: the plan', [$run => 'waiting', $off => 'blocked is_stopped', $four => 'blocked suspended'], $stand->ends($plan['id']));
+is('nothing was said yet', [], $stand->wings()['seen']['commands']);
+$stand->begin($plan['id']);
+$stand->work($plan['id']);
+is('command: said', [$run => 'done', $off => 'blocked is_stopped', $four => 'blocked suspended'], $stand->ends($plan['id']));
+is('command: as it was typed, once', [[$stand->row($run)->uuid, ['say hello; all']]], $stand->wings()['seen']['commands']);
+is('command: in the log of the server', true, DB::table('activity_logs')->where('actor_id', $a->id)->where('event', 'server:console.command')->exists());
+
+// Deleting many asks for their number.
+$x = $stand->server("$mark goes one", [], ['state' => 'offline']);
+$y = $stand->server("$mark goes two", [], ['state' => 'running']);
+is('delete is not for others', 403, ask($guest, 'POST', '/runs', ['kind' => 'delete', 'ids' => [$x]])[0]);
+$plan = $stand->plan($a, 'delete', [], [$x, $y]);
+is('delete: the plan', [$x => 'waiting', $y => 'waiting'], $stand->ends($plan['id']));
+is('delete without the number', true, $stand->begin($plan['id'])[0] >= 400);
+is('delete with a wrong number', true, $stand->begin($plan['id'], null, ['sure' => 1])[0] >= 400);
+is('both are still there', 2, DB::table('servers')->whereIn('id', [$x, $y])->count());
+is('delete with the right one', true, $stand->begin($plan['id'], null, ['sure' => 2])[0] < 300);
+$stand->work($plan['id']);
+is('deleted', [0, ['done', 'done']], [DB::table('servers')->whereIn('id', [$x, $y])->count(), array_values($stand->ends($plan['id']))]);
 
 // Every plan and every begin is written in the panel's log.
 is('who did it', true, DB::table('activity_logs')->where('actor_id', $a->id)->where('event', 'admin:fleet.begin')->count() >= 8);

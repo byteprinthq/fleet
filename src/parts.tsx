@@ -6,6 +6,7 @@ import { useWords } from './words';
 
 export const list: PanelDestination = { extension: 'fleet', screen: 'main' };
 export const history: PanelDestination = { extension: 'fleet', screen: 'history' };
+export const ends: PanelDestination = { extension: 'fleet', screen: 'ends' };
 export const work = (id: number, replace = false): PanelDestination => ({ extension: 'fleet', screen: 'run', params: { run: String(id) }, replace });
 
 /** The page around everything: its direction, and the way back above the heading. */

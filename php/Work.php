@@ -36,7 +36,7 @@ final class Work
             foreach (array_chunk($waiting, 1000) as $some) {
                 $taken += Planner::busy($some, $run->id);
             }
-            throw_if($run->kind === 'reinstall' && ($asked['sure'] ?? null) !== count($waiting), Refused::class, 'not_sure');
+            throw_if(in_array($run->kind, Kind::SURE, true) && ($asked['sure'] ?? null) !== count($waiting), Refused::class, 'not_sure');
             // Somebody else was quicker: that is a new plan, which has to be looked at.
             throw_if($taken !== [], Refused::class, 'taken', ['count' => count($taken), 'name' => reset($taken)['by'] ?? '']);
             throw_if($waiting === [], Refused::class, 'nothing');

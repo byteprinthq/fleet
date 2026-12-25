@@ -711,6 +711,12 @@ body:has(.roost-back-to) .fleetx-back { display: none; }
     align-items: center;
     gap: 2px 8px;
 }
+.fleetx-step-state > .fleetx-dot {
+    flex: none;
+}
+.fleetx-end-state {
+    flex-wrap: nowrap;
+}
 .fleetx-step-what {
     display: grid;
     gap: 2px;
@@ -814,3 +820,8 @@ body:has(.roost-back-to) .fleetx-back { display: none; }
         transition: none !important;
     }
 }
+
+/* Above the console of a server that has an end date. */
+.fleetx-ending { display: flex; align-items: baseline; gap: .625rem; margin-block-end: 1rem; padding: .75rem 1rem; border: 1px solid var(--border); border-radius: .625rem; background: var(--card); color: var(--card-foreground, var(--foreground)); font-size: .875rem; line-height: 1.5; text-align: start; }
+.fleetx-ending .fleetx-dot { flex: none; }
+.fleetx-ending p { margin: 0; }
