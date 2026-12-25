@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Every page of the panel starts faster: the addresses of Fleet are only read when somebody asks for them
+
 ## 1.0.0
 
 - First version: a list of all servers with filters, labels and saved views, work on many servers with a plan first, moves between nodes, history, and the way back for limits and owners

@@ -18,7 +18,10 @@ final class FleetProvider extends ExtensionProvider
         $this->loadExtensionTranslations();
         // What the activity log says. The panel reads its own words from files, so ours are files beside them.
         $this->app->make('translation.loader')->addPath($this->extensionPath('resources', 'activity'));
-        $this->registerApiRoutes();
+        // Only for our own addresses: routes nobody asks for make every page of the panel slower.
+        if (OwnRoutes::needed($this->id())) {
+            $this->registerApiRoutes();
+        }
         $this->registerSchedule(function (Schedule $schedule): void {
             // Only when a piece of work lost its job; nothing is started on an idle panel.
             $schedule->call(Work::wake(...))->name('fleet:wake')->everyMinute()->when(Work::waits(...));
