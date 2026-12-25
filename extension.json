@@ -1,0 +1,52 @@
+{
+  "id": "fleet",
+  "name": "Fleet",
+  "version": "1.0.0",
+  "author": "Zrzur",
+  "license": "PolyForm-Perimeter-1.0.0",
+  "icon": "art/icon.png",
+  "description": "Administrators work on many servers at once: move, resize, start, stop, suspend, with a plan first and a way back.",
+  "provider": "Fleet\\FleetProvider",
+  "autoload": {
+    "Fleet\\": "php/"
+  },
+  "requires": {
+    "panel": "^2.0",
+    "php": "^8.3",
+    "sdk": "^2.0"
+  },
+  "ui": {
+    "entry": "dist/client.js",
+    "mode": "native",
+    "prefix": "fleetx",
+    "screens": [
+      {
+        "id": "main",
+                "when": { "runtime": true },
+        "area": "admin",
+        "path": "fleet",
+        "nav": {
+          "label": "Fleet",
+          "icon": "list-checks",
+          "order": 45
+        }
+      },
+      {
+        "id": "history",
+        "area": "admin",
+        "path": "fleet/history"
+      },
+      {
+        "id": "run",
+        "area": "admin",
+        "path": "fleet/work/$run"
+      }
+    ]
+  },
+  "keywords": [
+    "bulk",
+    "transfer",
+    "nodes",
+    "labels"
+  ]
+}

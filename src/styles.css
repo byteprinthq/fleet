@@ -1,0 +1,816 @@
+/* Our classes start with fleetx, so they never touch the panel's. The colours are the panel's, so every theme fits. */
+@import 'tailwindcss/theme.css' layer(theme) prefix(fleetx);
+@import 'tailwindcss/utilities.css' layer(utilities) prefix(fleetx);
+@import '@pterodactyl/sdk/theme.css';
+@source './**/*.{ts,tsx}';
+
+.fleetx-page,
+.fleetx-form {
+    --fleetx-quiet: color-mix(in srgb, var(--foreground) 74%, transparent);
+    --fleetx-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.fleetx-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.fleetx-form {
+    display: grid;
+    gap: 16px;
+    text-align: start;
+}
+/* Some themes write titles and buttons in capitals. Not here. */
+.fleetx-page *,
+.fleetx-form *,
+.fleetx-title,
+.fleetx-menu {
+    text-transform: none;
+    letter-spacing: normal;
+}
+.fleetx-title {
+    display: block;
+    text-align: start;
+}
+.fleetx-quiet,
+.fleetx-help {
+    color: var(--fleetx-quiet, color-mix(in srgb, var(--foreground) 74%, transparent));
+}
+.fleetx-help {
+    font-size: 13px;
+    line-height: 1.5;
+}
+.fleetx-wrong {
+    color: color-mix(in oklab, var(--destructive) 55%, var(--foreground));
+}
+.fleetx-page :is(button, a, input, [role='combobox']):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+.fleetx-page button:not([role='checkbox'], [role='switch']) {
+    min-height: 40px;
+}
+.fleetx-page h2 {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* The way back and other links */
+/* A theme with a way back of its own, such as Roost: one is enough. */
+body:has(.roost-back-to) .fleetx-back { display: none; }
+.fleetx-back {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 6px;
+    min-height: 40px;
+    margin-block-end: -12px;
+    color: var(--fleetx-quiet);
+    transition: color 140ms ease-out;
+}
+.fleetx-back:hover {
+    color: var(--foreground);
+}
+.fleetx-back svg {
+    transition: translate 160ms var(--fleetx-ease);
+}
+.fleetx-back:hover svg {
+    translate: -2px 0;
+}
+.fleetx-back svg:dir(rtl) {
+    scale: -1 1;
+}
+.fleetx-back:hover svg:dir(rtl) {
+    translate: 2px 0;
+}
+.fleetx-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentcolor 35%, transparent);
+    text-underline-offset: 4px;
+    cursor: pointer;
+    transition: text-decoration-color 140ms ease-out;
+}
+.fleetx-link:hover {
+    text-decoration-color: currentcolor;
+}
+.fleetx-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 4px 24px;
+}
+
+/* Boxes */
+.fleetx-card,
+.fleetx-table,
+.fleetx-list,
+.fleetx-empty,
+.fleetx-problem,
+.fleetx-going {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+}
+.fleetx-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px;
+}
+.fleetx-empty,
+.fleetx-problem {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    padding: 28px 22px;
+}
+.fleetx-empty h2 {
+    font-size: 16px;
+}
+.fleetx-empty p {
+    color: var(--fleetx-quiet);
+}
+.fleetx-loading {
+    display: grid;
+    place-items: center;
+    min-height: 220px;
+}
+.fleetx-going {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    min-height: 48px;
+    padding: 10px 16px;
+    transition: border-color 140ms ease-out;
+}
+.fleetx-going:hover {
+    border-color: var(--primary);
+}
+
+/* Search and filters */
+.fleetx-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.fleetx-search > :first-child {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+.fleetx-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    max-width: 260px;
+    padding-inline: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 140ms ease-out, scale 120ms ease-out;
+}
+.fleetx-menu:hover {
+    border-color: color-mix(in srgb, var(--foreground) 35%, var(--border));
+}
+.fleetx-menu:active {
+    scale: 0.98;
+}
+.fleetx-menu-empty {
+    max-width: 240px;
+    padding: 8px 10px;
+    font-size: 13px;
+    text-align: start;
+}
+.fleetx-cut {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.fleetx-more {
+    display: none;
+}
+.fleetx-boxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 10px;
+}
+.fleetx-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+}
+.fleetx-box > label {
+    font-size: 13px;
+    color: var(--fleetx-quiet);
+}
+.fleetx-sort {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px;
+    gap: 6px;
+}
+.fleetx-turn {
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 140ms ease-out;
+}
+.fleetx-turn:hover {
+    border-color: var(--primary);
+}
+.fleetx-person {
+    display: grid;
+    min-width: 0;
+}
+.fleetx-sum {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 16px;
+    min-height: 40px;
+}
+
+/* The list of servers */
+.fleetx-table {
+    transition: opacity 140ms ease-out;
+}
+.fleetx-table[aria-busy='true'],
+.fleetx-list[aria-busy='true'] {
+    opacity: 0.6;
+}
+.fleetx-row {
+    display: grid;
+    grid-template-columns: 40px minmax(170px, 2.2fr) minmax(104px, 1fr) minmax(80px, 0.9fr) minmax(112px, 1.1fr) repeat(3, minmax(76px, 0.7fr));
+    align-items: center;
+    gap: 12px;
+    min-height: 58px;
+    padding: 8px 14px 8px 10px;
+    border-block-end: 1px solid var(--border);
+    box-shadow: inset 0 0 0 0 var(--primary);
+    transition: box-shadow 140ms ease-out;
+}
+.fleetx-table > [role='rowgroup']:last-child .fleetx-row {
+    border-block-end: 0;
+}
+.fleetx-row[data-on] {
+    box-shadow: inset 3px 0 0 0 var(--primary);
+}
+.fleetx-row[data-on]:dir(rtl) {
+    box-shadow: inset -3px 0 0 0 var(--primary);
+}
+.fleetx-row > * {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+.fleetx-top {
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+    color: var(--fleetx-quiet);
+}
+.fleetx-check {
+    display: grid;
+    place-items: center;
+    min-height: 40px;
+}
+.fleetx-row [data-of='memory'],
+.fleetx-row [data-of='cpu'],
+.fleetx-row [data-of='disk'] {
+    display: grid;
+    font-size: 13px;
+    line-height: 1.45;
+}
+.fleetx-name {
+    font-weight: 600;
+    text-decoration: underline transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 140ms ease-out;
+}
+.fleetx-name:hover {
+    text-decoration-color: currentcolor;
+}
+.fleetx-under {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    font-size: 13px;
+}
+.fleetx-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 16px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-block-end: 1px solid var(--border);
+    background: var(--background);
+}
+.fleetx-doing {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.fleetx-dot {
+    flex: none;
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--muted-foreground);
+}
+.fleetx-dot[data-tone='good'] {
+    background: var(--success);
+}
+.fleetx-dot[data-tone='busy'] {
+    background: var(--warning);
+    animation: fleetx-breathe 1.6s ease-in-out infinite;
+}
+.fleetx-dot[data-tone='bad'] {
+    background: var(--destructive);
+}
+.fleetx-wait {
+    display: block;
+    width: 70px;
+    height: 10px;
+    border-radius: 5px;
+    background: var(--border);
+    animation: fleetx-breathe 1.6s ease-in-out infinite;
+}
+@keyframes fleetx-breathe {
+    50% {
+        opacity: 0.45;
+    }
+}
+
+/* Labels */
+.fleetx-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-block-start: 4px;
+}
+.fleetx-tag {
+    --fleetx-c: var(--primary);
+    display: inline-block;
+    max-width: 100%;
+    padding: 1px 8px;
+    border: 1px solid color-mix(in srgb, var(--fleetx-c) 60%, var(--border));
+    border-radius: 6px;
+    color: color-mix(in oklab, var(--fleetx-c) 45%, var(--foreground));
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+.fleetx-tag[data-colour='success'] { --fleetx-c: var(--success); }
+.fleetx-tag[data-colour='warning'] { --fleetx-c: var(--warning); }
+.fleetx-tag[data-colour='destructive'] { --fleetx-c: var(--destructive); }
+.fleetx-tag[data-colour='chart-1'] { --fleetx-c: var(--chart-1); }
+.fleetx-tag[data-colour='chart-2'] { --fleetx-c: var(--chart-2); }
+.fleetx-tag[data-colour='chart-3'] { --fleetx-c: var(--chart-3); }
+.fleetx-tag[data-colour='chart-4'] { --fleetx-c: var(--chart-4); }
+.fleetx-tag[data-colour='chart-5'] { --fleetx-c: var(--chart-5); }
+.fleetx-tag[data-colour='plain'] { --fleetx-c: var(--foreground); }
+.fleetx-labels,
+.fleetx-puts {
+    display: grid;
+    max-height: 50vh;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+.fleetx-labels > li + li,
+.fleetx-puts > li + li {
+    border-block-start: 1px solid var(--border);
+}
+.fleetx-labels button,
+.fleetx-puts > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 6px 12px;
+}
+.fleetx-labels button {
+    cursor: pointer;
+}
+.fleetx-labels button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -3px;
+    border-radius: 10px;
+}
+.fleetx-colours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.fleetx-colours legend {
+    margin-block-end: 6px;
+    font-weight: 500;
+}
+.fleetx-colours label,
+.fleetx-ways label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 40px;
+    padding-inline: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 140ms ease-out;
+}
+.fleetx-colours label[data-on],
+.fleetx-ways label[data-on] {
+    border-color: var(--primary);
+}
+.fleetx-colours label:focus-within,
+.fleetx-ways label:focus-within {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+.fleetx-colours input,
+.fleetx-ways input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.fleetx-ways {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.fleetx-first {
+    margin-inline-end: auto;
+}
+
+/* What to do with the chosen ones: stays in sight */
+.fleetx-bar {
+    position: sticky;
+    inset-block-end: 12px;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 20px;
+    padding: 10px 14px;
+    border: 1px solid var(--primary);
+    border-radius: 12px;
+    background: var(--card);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+    animation: fleetx-rise 180ms var(--fleetx-ease);
+}
+.fleetx-bar-said,
+.fleetx-bar-does,
+.fleetx-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+}
+.fleetx-bar-does,
+.fleetx-buttons {
+    gap: 8px;
+}
+.fleetx-buttons:empty {
+    display: none;
+}
+.fleetx-how .fleetx-buttons {
+    justify-content: flex-end;
+}
+@keyframes fleetx-rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+/* Forms */
+.fleetx-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+}
+.fleetx-field > label {
+    font-weight: 500;
+}
+.fleetx-size {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: 8px;
+}
+.fleetx-two {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 16px 28px;
+}
+
+/* The panel's row of buttons brings an edge of its own; here it ends where the fields end. */
+.fleetx-form > :last-child:has(> button) {
+    padding-inline: 0;
+    background: none;
+}
+
+/* Plan and progress */
+.fleetx-plan {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+}
+.fleetx-asked {
+    display: grid;
+    gap: 4px;
+}
+.fleetx-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 36px;
+}
+.fleetx-totals dt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--fleetx-quiet);
+    font-size: 13px;
+}
+.fleetx-totals dd {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+.fleetx-reasons {
+    display: grid;
+    margin-block-start: 6px;
+}
+.fleetx-reasons li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 7px;
+    border-block-end: 1px solid var(--border);
+}
+.fleetx-reasons li:last-child {
+    border-block-end: 0;
+}
+.fleetx-nodes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 16px 28px;
+    margin-block-start: 8px;
+}
+.fleetx-nodes li {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+}
+.fleetx-nodes p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+}
+.fleetx-meter {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 4px 12px;
+    font-size: 13px;
+}
+.fleetx-track {
+    position: relative;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--foreground) 14%, transparent);
+}
+.fleetx-fill,
+.fleetx-change {
+    position: absolute;
+    inset-block: 0;
+    background: color-mix(in srgb, var(--foreground) 55%, transparent);
+}
+.fleetx-fill {
+    inset-inline-start: 0;
+}
+.fleetx-change {
+    background: var(--primary);
+}
+.fleetx-change[data-less] {
+    background: color-mix(in srgb, var(--success) 55%, transparent);
+}
+.fleetx-track[data-over] .fleetx-change {
+    background: var(--destructive);
+}
+.fleetx-state,
+.fleetx-times {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+}
+.fleetx-state strong {
+    font-size: 16px;
+}
+.fleetx-state > .fleetx-dot {
+    margin-inline-end: -4px;
+}
+.fleetx-progress {
+    display: flex;
+    gap: 2px;
+    height: 10px;
+}
+.fleetx-progress > span {
+    flex: 1 1 0;
+    min-width: 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--foreground) 14%, transparent);
+    transition: flex-grow 220ms var(--fleetx-ease);
+}
+.fleetx-progress > [data-status='done'] {
+    background: var(--success);
+}
+.fleetx-progress > [data-status='failed'] {
+    background: var(--destructive);
+}
+.fleetx-progress > [data-status='running'] {
+    background: var(--warning);
+}
+.fleetx-progress > [data-status='left'] {
+    background: color-mix(in srgb, var(--foreground) 45%, transparent);
+}
+.fleetx-steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+.fleetx-steps-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px 20px;
+}
+.fleetx-steps-top > :last-child {
+    flex: 0 1 240px;
+}
+.fleetx-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+}
+.fleetx-tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-block-end: 2px solid transparent;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 140ms ease-out;
+}
+.fleetx-tabs button[aria-pressed='true'] {
+    border-color: var(--primary);
+}
+.fleetx-nothing {
+    padding: 24px 4px;
+}
+.fleetx-list > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 2.2fr);
+    align-items: start;
+    gap: 4px 20px;
+    padding: 12px 16px;
+    border-block-end: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+.fleetx-list > li:last-child {
+    border-block-end: 0;
+}
+.fleetx-step-state {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+}
+.fleetx-step-what {
+    display: grid;
+    gap: 2px;
+    line-height: 1.5;
+}
+.fleetx-step-what > span {
+    display: block;
+}
+.fleetx-step-what > span:not(.fleetx-said)::first-letter {
+    text-transform: uppercase;
+}
+.fleetx-step-what .fleetx-link {
+    justify-self: start;
+}
+.fleetx-said {
+    font-size: 13px;
+    color: var(--fleetx-quiet);
+}
+.fleetx-past-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+}
+.fleetx-past-counts > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+.fleetx-pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+@media (max-width: 1099px) {
+    .fleetx-row {
+        grid-template-columns: 40px minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .fleetx-row [data-of='game'],
+    .fleetx-row [data-of='cpu'] {
+        display: none;
+    }
+}
+@media (max-width: 719px) {
+    .fleetx-more {
+        display: inline-flex;
+        width: 100%;
+    }
+    .fleetx-filters:not([data-open]) .fleetx-boxes {
+        display: none;
+    }
+    .fleetx-boxes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-block-start: 10px;
+    }
+    .fleetx-row {
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+        gap: 2px 10px;
+        padding-inline: 6px 14px;
+    }
+    .fleetx-top [role='columnheader']:not(.fleetx-check, [data-of='name']),
+    .fleetx-row [data-of='node'],
+    .fleetx-row [data-of='disk'] {
+        display: none;
+    }
+    .fleetx-row [data-of='memory'] {
+        grid-column: 2 / -1;
+        display: flex;
+        gap: 6px;
+    }
+    .fleetx-list > li {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .fleetx-bar {
+        inset-block-end: 8px;
+        padding: 8px 10px;
+    }
+    /* Three to a row, and two where a word is too long for a third. */
+    .fleetx-bar-does {
+        width: 100%;
+    }
+    .fleetx-bar-does > * {
+        flex: 1 0 30%;
+    }
+    .fleetx-bar-does button {
+        width: 100%;
+        max-width: none;
+        justify-content: center;
+        padding-inline: 6px;
+    }
+    .fleetx-card {
+        padding: 14px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .fleetx-page *,
+    .fleetx-form * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
