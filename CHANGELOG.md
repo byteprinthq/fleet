@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Byteprint is called Bloxent now, and its command `byp` is `blx`. Only the name changes: your settings and your data stay as they are
+- The line "Bloxent by Zrzur" stands on every page of this extension and has to stay: without it the extensions of Bloxent stop until it is back. The panel goes on, and nothing is deleted or sent
+- A fingerprint of its own shows that the extension is ours
+
 ## 1.1.0
 
 - End dates: any server can get one, with letters to its owner before, days of grace and then suspension. A later date renews it. Deletion only where it is chosen for that one server and its name typed. Servers sold by Shop are left to Shop
